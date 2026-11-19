@@ -1,7 +1,6 @@
 #ifndef _FINALPROJECT_H
 #define _FINALPROJECT_H
 
-#include <stdlib.h>
 #include <stdbool.h>
 
 #define RBRed 1
