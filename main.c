@@ -2,6 +2,25 @@
 #include <stdio.h>
 #include <stdlib.h>
 
+void ShowTree(RBTree *T) {
+    // open the file
+    FILE *output_file = fopen("./rb_tree_output.txt", "w");
+    if (output_file == NULL) {
+        printf("ERROR: Could not open output file.\n");
+        exit(EXIT_FAILURE);
+    }
+    
+    RBFilePrint(output_file, T);
+    
+    // close the file
+    if (fclose(output_file) != 0) {
+        printf("ERROR: Failed to close file.\n");
+        exit(EXIT_FAILURE);
+    }
+
+    system("java -jar viewer.jar ./rb_tree_output.txt");
+}
+
 void _wikipedia_test() {
     RBNode *t9 = RBMakeLeaf(9, RBBlack);
     RBNode *t23 = RBMakeLeaf(23, RBBlack);
@@ -16,9 +35,9 @@ void _wikipedia_test() {
     RBTree *T = malloc(sizeof(RBTree));
     T->root = t50;
     
-    RBPrint(T);
+    ShowTree(T);
     RBRightRotate(T, T->root);
-    RBPrint(T);
+    ShowTree(T);
     RBFree(T);
 }
 
@@ -28,27 +47,42 @@ void _slides_30_test() {
     RBTree *T = malloc(sizeof(RBTree));
     T->root = root;
 
-    int vals[5] = { 38, 31, 12, 19, 8 };
-    for (int i = 0; i < 5; i++) {
+    int vals[21] = { 3, 7, 10, 12, 14, 15, 16, 17, 19, 20, 21, 23, 26, 28, 30, 35, 38, 39, 41, 47, 69};
+    for (int i = 0; i < 21; i++) {
         RBTreeInsertI(T, vals[i]);
         RBPrint(T);
     }
 
+    ShowTree(T);
     RBFree(T);
+}
+
+static void shuffle(int *a, int n) {
+    for (int i = n - 1; i > 0; i--) {
+        int j = rand() % (i + 1);
+        int t = a[i]; a[i] = a[j]; a[j] = t;
+    }
 }
 
 void _slides_34_test() {
     RBTree *T = RBMakeTree();
 
-    for (int i = 1; i <= 10; i++) {
-        RBTreeInsertI(T, i);
+    int count = 20;
+    int* vals = calloc(sizeof(int), count);
+    for (int i = 0; i < count; i++) {
+        vals[i] = i + 1;
+    }
+    shuffle(vals, count);
+    for (int i = 0; i < count; i++) {
+        RBTreeInsertI(T, vals[i]);
         RBPrint(T);
     }
-
+    ShowTree(T);
     RBFree(T);
+    free(vals);
 }
 
 int main() {
-    _slides_34_test();
+    _wikipedia_test();
     return EXIT_SUCCESS;
 }

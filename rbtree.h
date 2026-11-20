@@ -2,6 +2,7 @@
 #define _RBTREE_H
 
 #include <stdbool.h>
+#include <stdio.h>
 
 #define RBColor bool
 #define RBRed 1
@@ -65,6 +66,11 @@ void RBRightRotate(RBTree *T, RBNode *x);
  * Prints the tree to stdout.
  */
 void RBPrint(RBTree *T);
+
+/**
+ * Prints the tree to a file.
+ */
+void RBFilePrint(FILE *f, RBTree *T);
 
 /**
  * Free memory used in a tree.

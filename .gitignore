@@ -2,3 +2,5 @@ finalproject.zip
 *.o
 main
 test
+rb_tree_output.txt
+*.class

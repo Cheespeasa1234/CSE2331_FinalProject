@@ -165,6 +165,28 @@ void RBPrint(RBTree *T) {
     printf("\n");
 }
 
+void RBFilePrintNode(FILE *f, RBNode *x) {
+    if (x == NULL) {
+        fprintf(f, "-");
+        return;
+    }
+    char color_char = (x->color == RBBlack) ? 'B' : 'R';
+    fprintf(f, "%d%c", x->data, color_char);
+    if (RBNodeIsLeaf(x)) {
+        return;
+    }
+    fprintf(f, "(");
+    RBFilePrintNode(f, x->left);
+    fprintf(f, ",");
+    RBFilePrintNode(f, x->right);
+    fprintf(f, ")");
+}
+
+void RBFilePrint(FILE *f, RBTree *T) {
+    RBFilePrintNode(f, T->root);
+    printf("\n");
+}
+
 void RBFree(RBTree *T) {
     RBFreeNode(T->root);
     free(T);
