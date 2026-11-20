@@ -1,8 +1,9 @@
-#ifndef _FINALPROJECT_H
-#define _FINALPROJECT_H
+#ifndef _RBTREE_H
+#define _RBTREE_H
 
 #include <stdbool.h>
 
+#define RBColor bool
 #define RBRed 1
 #define RBBlack 0
 
@@ -109,11 +110,15 @@ void RBDelete(RBTree *T, RBNode *z);
 /**
  * Fixup the tree after deletion.
  */
-void RBDeleteFixup(RBTree *T, RBNode *x);
+void RBDeleteFixup(RBTree *T, RBNode *x, RBNode *parent);
 
 /**
  * Returns a pointer to a node with the given value, or NULL if none exists.
  */
-RBNode* RBSearch(RBTree *T, int value);
+RBNode* RBSearchTree(RBTree *T, int value);
+
+RBNode* RBSearch(RBNode *x, int value);
+
+RBNode* RBSearchMin(RBNode *x);
 
 #endif

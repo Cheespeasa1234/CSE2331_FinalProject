@@ -32,6 +32,7 @@ void RBTreeInsert(RBTree *T, RBNode **z) {
 
     if (T->root == NULL) {
         T->root = *z;
+        T->root->color = RBBlack;
         return;
     }
 
@@ -200,10 +201,152 @@ RBTree* RBMakeTree() {
 
 void RBSetLeftChild(RBNode *x, RBNode *child) {
     x->left = child;
-    child->parent = x;
+    if (child != NULL) {
+        child->parent = x;
+    }
 }
 
 void RBSetRightChild(RBNode *x, RBNode *child) {
     x->right = child;
-    child->parent = x;
+    if (child != NULL) {
+        child->parent = x;
+    }
+}
+
+void RBTransplant(RBTree *T, RBNode *u, RBNode *v) {
+    if (u->parent == NULL) {
+        T->root = v;
+    } else if (u == u->parent->left) {
+        u->parent->left = v;
+    } else {
+        u->parent->right = v;
+    }
+    if (v != NULL) {
+        v->parent = u->parent;
+    }
+}
+
+void RBDelete(RBTree *T, RBNode *z) {
+    RBNode *x, *xParent, *y = z;
+    int c = y->color;
+
+    if (z->left == NULL) {
+        x = z->right;
+        xParent = z->parent;
+        RBTransplant(T, z, z->right);
+    } else if (z->right == NULL) {
+        x = z->left;
+        xParent = z->parent;
+        RBTransplant(T, z, z->left);
+    } else {
+        y = RBSearchMin(z->right);
+        c = y->color;
+        x = y->right;
+        if (y->parent == z) {
+            xParent = y;                 /* was: x->parent = y */
+        } else {
+            xParent = y->parent;
+            RBTransplant(T, y, y->right);
+            y->right = z->right;
+            y->right->parent = y;
+        }
+        RBTransplant(T, z, y);
+        y->left = z->left;
+        y->left->parent = y;
+        y->color = z->color;
+    }
+
+    if (c == RBBlack) {
+        RBDeleteFixup(T, x, xParent);    /* signature change */
+    }
+    free(z);                             /* header says Delete frees the node */
+}
+
+static bool IsBlack(RBNode *n) {
+    return n == NULL || n->color == RBBlack;
+}
+
+void RBDeleteFixup(RBTree *T, RBNode *x, RBNode *parent) {
+    while (x != T->root && IsBlack(x)) {
+        if (x == parent->left) {
+            RBNode *w = parent->right;
+
+            if (w->color == RBRed) {                       /* case 1 */
+                w->color = RBBlack;
+                parent->color = RBRed;
+                RBLeftRotate(T, parent);
+                w = parent->right;
+            }
+            if (IsBlack(w->left) && IsBlack(w->right)) {   /* case 2 */
+                w->color = RBRed;
+                x = parent;
+                parent = x->parent;
+            } else {
+                if (IsBlack(w->right)) {                   /* case 3 */
+                    w->left->color = RBBlack;
+                    w->color = RBRed;
+                    RBRightRotate(T, w);
+                    w = parent->right;
+                }
+                w->color = parent->color;                  /* case 4 */
+                parent->color = RBBlack;
+                w->right->color = RBBlack;
+                RBLeftRotate(T, parent);
+                x = T->root;
+            }
+        } else {
+            RBNode *w = parent->left;
+
+            if (w->color == RBRed) {                       /* case 1 */
+                w->color = RBBlack;
+                parent->color = RBRed;
+                RBRightRotate(T, parent);
+                w = parent->left;
+            }
+            if (IsBlack(w->left) && IsBlack(w->right)) {   /* case 2 */
+                w->color = RBRed;
+                x = parent;
+                parent = x->parent;
+            } else {
+                if (IsBlack(w->left)) {                    /* case 3 */
+                    w->right->color = RBBlack;
+                    w->color = RBRed;
+                    RBLeftRotate(T, w);
+                    w = parent->left;
+                }
+                w->color = parent->color;                  /* case 4 */
+                parent->color = RBBlack;
+                w->left->color = RBBlack;
+                RBRightRotate(T, parent);
+                x = T->root;
+            }
+        }
+    }
+    if (x != NULL) x->color = RBBlack;
+}
+
+RBNode* RBSearchTree(RBTree *T, int value) {
+    return RBSearch(T->root, value);
+}
+
+RBNode* RBSearch(RBNode *x, int value) {
+    if (x == NULL) {
+        return NULL;
+    }
+
+    if (x->data == value) {
+        return x;
+    } else if (x->data < value) {
+        return RBSearch(x->right, value);
+    } else {
+        return RBSearch(x->left, value);
+    }
+}
+
+RBNode* RBSearchMin(RBNode *x) {
+    RBNode *y = x;
+    while (y->left != NULL) {
+        y = y->left;
+    }
+    return y;
 }
