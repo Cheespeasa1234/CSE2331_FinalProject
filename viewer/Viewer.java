@@ -1,10 +1,11 @@
-// Fun fact: I made this script way back in 2022, and I literally drag and drop it everywhere now. It was a better time.
+// Fun fact: I made this template script way back in 2022, and I literally drag and drop it everywhere now. It was a better time.
 
 import java.awt.Color;
 import java.awt.Dimension;
 import java.awt.Font;
 import java.awt.Graphics;
 import java.awt.Graphics2D;
+import java.awt.GraphicsEnvironment;
 import java.awt.RenderingHints;
 
 import java.awt.event.MouseEvent;
@@ -25,6 +26,8 @@ public class Viewer extends JPanel implements MouseListener, MouseMotionListener
     public static final int PREF_W = 800;
     public static final int PREF_H = 600;
 
+    Font font;
+
     static class Node {
         int val, x, y;
         boolean red;
@@ -41,6 +44,16 @@ public class Viewer extends JPanel implements MouseListener, MouseMotionListener
         this.addMouseListener(this);
         this.addMouseMotionListener(this);
         this.addKeyListener(this);
+
+        // print out all the fonts because im on linux now and i dont know what i got
+        String fonts[] = GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames();
+
+        for (int i = 0; i < fonts.length; i++) {
+            System.out.println(fonts[i]);
+        }
+
+        font = new Font("FreeMono", Font.BOLD, 24);
+        setFont(font);
     }
 
     public void paintComponent(Graphics g) {
@@ -57,9 +70,6 @@ public class Viewer extends JPanel implements MouseListener, MouseMotionListener
 
     }
 
-    /* TREE PARSING AND DRAWING */
-
-    // Format: value + B/R, optionally followed by (left,right), with '-' for a null child
     static Node parse() {
         Node n = new Node();
         int start = pos;
@@ -67,11 +77,11 @@ public class Viewer extends JPanel implements MouseListener, MouseMotionListener
         n.val = Integer.parseInt(s.substring(start, pos));
         n.red = s.charAt(pos++) == 'R';
         if (pos < s.length() && s.charAt(pos) == '(') {
-            pos++;                  // (
+            pos++; // (
             n.left = parseChild();
-            pos++;                  // ,
+            pos++; // ,
             n.right = parseChild();
-            pos++;                  // )
+            pos++; // )
         }
         return n;
     }
@@ -84,7 +94,6 @@ public class Viewer extends JPanel implements MouseListener, MouseMotionListener
         return parse();
     }
 
-    // In-order index gives x, depth gives y
     static void layout(Node n, int depth) {
         if (n == null) return;
         layout(n.left, depth + 1);
@@ -109,8 +118,10 @@ public class Viewer extends JPanel implements MouseListener, MouseMotionListener
         drawTree(g2, n.left, total);
         drawTree(g2, n.right, total);
 
+        int nodeRadius = 33;
+
         g2.setColor(n.red ? Color.RED : Color.BLACK);
-        g2.fillOval(px - 14, py - 14, 28, 28);
+        g2.fillOval(px - nodeRadius, py - nodeRadius, nodeRadius * 2, nodeRadius * 2);
         g2.setColor(Color.WHITE);
         String t = "" + n.val;
         java.awt.FontMetrics fm = g2.getFontMetrics();

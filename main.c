@@ -67,7 +67,7 @@ static void shuffle(int *a, int n) {
 void _slides_34_test() {
     RBTree *T = RBMakeTree();
 
-    int count = 20;
+    int count = 5;
     int* vals = calloc(sizeof(int), count);
     for (int i = 0; i < count; i++) {
         vals[i] = i + 1;
@@ -83,6 +83,6 @@ void _slides_34_test() {
 }
 
 int main() {
-    _wikipedia_test();
+    _slides_34_test();
     return EXIT_SUCCESS;
 }

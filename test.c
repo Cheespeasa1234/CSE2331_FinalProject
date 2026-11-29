@@ -62,7 +62,10 @@ static void assert_inorder_sorted(RBTree *T, int expected_count) {
 static void shuffle(int *a, int n) {
     for (int i = n - 1; i > 0; i--) {
         int j = rand() % (i + 1);
-        int t = a[i]; a[i] = a[j]; a[j] = t;
+        // swap em
+        int t = a[i];
+        a[i] = a[j];
+        a[j] = t;
     }
 }
  
@@ -71,11 +74,7 @@ static void delete_value(RBTree *T, int v) {
     assert(z != NULL);
     RBDelete(T, z);
 }
- 
-/* ------------------------------------------------------------------ */
-/* Construction / basic node utilities                                */
-/* ------------------------------------------------------------------ */
- 
+
 void test_make_tree_empty() {
     RBTree *T = RBMakeTree();
     assert(T != NULL);
@@ -118,10 +117,11 @@ void test_locate_parent() {
     RBTree *T = RBMakeTree();
     RBNode *z = RBMakeLeaf(3, RBRed);
  
-    /* Empty tree: nothing to attach to. */
+    /* Empty tree */
     assert(RBLocateParent(T, z) == NULL);
  
-    /* Tree 10 (root), 5, 15: the only valid parent for 3 is the node 5. */
+    // Tree 10 (root), 5, 15
+    // the only valid parent for 3 is the node 5
     RBTreeInsertI(T, 10);
     RBTreeInsertI(T, 5);
     RBTreeInsertI(T, 15);
@@ -149,18 +149,14 @@ void test_locate_sibling() {
     assert(RBLocateSibling(T, l) == r);
     assert(RBLocateSibling(T, r) == l);
  
-    /* A lone child has no sibling. */
+    // A lone child has no sibling
     RBNode *ll = RBMakeLeaf(2, RBBlack);
     RBSetLeftChild(l, ll);
     assert(RBLocateSibling(T, ll) == NULL);
  
     RBFree(T);
 }
- 
-/* ------------------------------------------------------------------ */
-/* Rotations                                                          */
-/* ------------------------------------------------------------------ */
- 
+
 void test_left_rotate_root() {
     RBTree *T = RBMakeTree();
     RBNode *x = RBMakeLeaf(10, RBBlack);
@@ -236,14 +232,14 @@ void test_rotate_subtree() {
  
     RBLeftRotate(T, x);
  
-    assert(T->root == r);                 /* root untouched */
+    assert(T->root == r);
     assert(r->left == y && y->parent == r);
     assert(y->left == x && x->parent == y);
     assert(y->right == c && c->parent == y);
     assert(x->right == b && b->parent == x);
     assert(x->left == NULL);
  
-    /* Rotating back must restore the original shape. */
+    // Rotating back should restore the original shape
     RBRightRotate(T, y);
  
     assert(T->root == r);
@@ -254,10 +250,6 @@ void test_rotate_subtree() {
  
     RBFree(T);
 }
- 
-/* ------------------------------------------------------------------ */
-/* Insertion                                                          */
-/* ------------------------------------------------------------------ */
  
 void test_insert_single() {
     RBTree *T = RBMakeTree();
@@ -334,15 +326,11 @@ void test_insert_random() {
     RBFree(T);
 }
  
-/* ------------------------------------------------------------------ */
-/* Search / transplant                                                */
-/* ------------------------------------------------------------------ */
- 
 void test_search() {
     RBTree *T = RBMakeTree();
-    assert(RBSearchTree(T, 1) == NULL);          /* empty tree */
+    assert(RBSearchTree(T, 1) == NULL);
  
-    for (int i = 0; i < 50; i += 2) RBTreeInsertI(T, i);   /* evens only */
+    for (int i = 0; i < 50; i += 2) RBTreeInsertI(T, i);
     for (int i = 0; i < 50; i += 2) {
         RBNode *f = RBSearchTree(T, i);
         assert(f != NULL && f->data == i);
@@ -354,7 +342,6 @@ void test_search() {
 }
  
 void test_transplant() {
-    /* Non-root: replace u (left child of root) with v. */
     RBTree *T = RBMakeTree();
     RBNode *root = RBMakeLeaf(10, RBBlack);
     RBNode *u = RBMakeLeaf(5, RBRed);
@@ -369,10 +356,9 @@ void test_transplant() {
     assert(v->parent == root);
     assert(root->right == w);
     assert(T->root == root);
-    free(u);               /* detached by transplant, not freed by it */
+    free(u);
     RBFree(T);
  
-    /* Root case: replacing the root updates T->root. */
     RBTree *T2 = RBMakeTree();
     RBNode *r2 = RBMakeLeaf(1, RBBlack);
     RBNode *v2 = RBMakeLeaf(2, RBBlack);
@@ -383,11 +369,7 @@ void test_transplant() {
     free(r2);
     RBFree(T2);
 }
- 
-/* ------------------------------------------------------------------ */
-/* Deletion                                                           */
-/* ------------------------------------------------------------------ */
- 
+
 void test_delete_only_node() {
     RBTree *T = RBMakeTree();
     RBTreeInsertI(T, 1);
@@ -416,7 +398,6 @@ void test_delete_two_children() {
     for (int i = 1; i <= 15; i++) RBTreeInsertI(T, i);
     assert_valid(T);
  
-    /* An internal node, then the current root (both have two children). */
     delete_value(T, 8);
     assert(RBSearchTree(T, 8) == NULL);
     assert(count_nodes(T->root) == 14);
@@ -459,7 +440,8 @@ void test_delete_all_random() {
     for (int i = 0; i < N; i++) RBTreeInsertI(T, vals[i]);
     assert_valid(T);
  
-    shuffle(vals, N);                       /* different deletion order */
+    // delete in a difefernt order
+    shuffle(vals, N);
     for (int i = 0; i < N; i++) {
         delete_value(T, vals[i]);
         assert(RBSearchTree(T, vals[i]) == NULL);
@@ -470,11 +452,7 @@ void test_delete_all_random() {
     free(vals);
     RBFree(T);
 }
- 
-/* ------------------------------------------------------------------ */
-/* Integration                                                        */
-/* ------------------------------------------------------------------ */
- 
+
 void test_integration_mixed_ops() {
     const int RANGE = 400;
     const int OPS = 6000;
@@ -500,15 +478,18 @@ void test_integration_mixed_ops() {
         assert(count_nodes(T->root) == size);
     }
  
-    /* Final state must match the reference exactly. */
+    // Final state must match the reference
     for (int v = 0; v < RANGE; v++) {
         RBNode *f = RBSearchTree(T, v);
-        if (present[v]) assert(f != NULL && f->data == v);
-        else            assert(f == NULL);
+        if (present[v]) {
+            assert(f != NULL && f->data == v);
+        } else {
+            assert(f == NULL);
+        }
     }
     assert_inorder_sorted(T, size);
  
-    /* Drain, then reuse the same tree to confirm it is still usable. */
+    // empty then refill the tree, it should still work
     for (int v = 0; v < RANGE; v++)
         if (present[v]) delete_value(T, v);
     assert(T->root == NULL);

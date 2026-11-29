@@ -28,6 +28,54 @@ RBNode* RBLocateSibling(RBTree *T, RBNode *z) {
     return p->left;
 }
 
+static void RBInsertFixupA(RBTree *T, RBNode **z) {
+    while (*z != T->root && (*z)->parent->color == RBRed) {
+        RBNode *y = RBLocateSibling(T, (*z)->parent);
+        if (y == NULL || y->color == RBBlack) {
+            return;
+        }
+        (*z)->parent->color = RBBlack;
+        y->color = RBBlack;
+        *z = (*z)->parent->parent;
+        (*z)->color = RBRed;
+    }
+}
+
+static void RBInsertFixupB(RBTree *T, RBNode **z) {
+    RBNode *x = (*z)->parent, *w = x->parent;
+    if (*z == x->right && x == w->left) {
+        *z = x;
+        RBLeftRotate(T, x);
+    } else if (*z == x->left && x == w->right) {
+        *z = x;
+        RBRightRotate(T, x);
+    }
+}
+
+static void RBInsertFixupC(RBTree *T, RBNode **z) {
+    RBNode *x = (*z)->parent, *w = x->parent;
+    if (*z == x->left && x == w->left) {
+        RBRightRotate(T, w);
+    } else {
+        RBLeftRotate(T, w);
+    }
+    x->color = RBBlack;
+    w->color = RBRed;
+}
+
+static void RBInsertFixup(RBTree *T, RBNode **z) {
+    while ((*z) != T->root && (*z)->parent->color == RBRed) {
+        RBInsertFixupA(T, z);
+
+        if ((*z) != T->root && (*z)->parent->color == RBRed) {
+            RBInsertFixupB(T, z);
+            RBInsertFixupC(T, z);
+        }
+    }
+    T->root->color = RBBlack;
+}
+
+
 void RBTreeInsert(RBTree *T, RBNode **z) {
 
     if (T->root == NULL) {
@@ -49,56 +97,12 @@ void RBTreeInsert(RBTree *T, RBNode **z) {
     RBInsertFixup(T, z);
 }
 
+/**
+ * Helper function to insert an int into `T`.
+ */
 void RBTreeInsertI(RBTree *T, int n) {
     RBNode *z = RBMakeLeaf(n, RBBlack);
     RBTreeInsert(T, &z);
-}
-
-void RBInsertFixupA(RBTree *T, RBNode **z) {
-    while (*z != T->root && (*z)->parent->color == RBRed) {
-        RBNode *y = RBLocateSibling(T, (*z)->parent);
-        if (y == NULL || y->color == RBBlack) {
-            return;
-        }
-        (*z)->parent->color = RBBlack;
-        y->color = RBBlack;
-        *z = (*z)->parent->parent;
-        (*z)->color = RBRed;
-    }
-}
-
-void RBInsertFixupB(RBTree *T, RBNode **z) {
-    RBNode *x = (*z)->parent, *w = x->parent;
-    if (*z == x->right && x == w->left) {
-        *z = x;
-        RBLeftRotate(T, x);
-    } else if (*z == x->left && x == w->right) {
-        *z = x;
-        RBRightRotate(T, x);
-    }
-}
-
-void RBInsertFixupC(RBTree *T, RBNode **z) {
-    RBNode *x = (*z)->parent, *w = x->parent;
-    if (*z == x->left && x == w->left) {
-        RBRightRotate(T, w);
-    } else {
-        RBLeftRotate(T, w);
-    }
-    x->color = RBBlack;
-    w->color = RBRed;
-}
-
-void RBInsertFixup(RBTree *T, RBNode **z) {
-    while ((*z) != T->root && (*z)->parent->color == RBRed) {
-        RBInsertFixupA(T, z);
-
-        if ((*z) != T->root && (*z)->parent->color == RBRed) {
-            RBInsertFixupB(T, z);
-            RBInsertFixupC(T, z);
-        }
-    }
-    T->root->color = RBBlack;
 }
 
 void RBLeftRotate(RBTree *T, RBNode *x) {
@@ -143,7 +147,7 @@ void RBRightRotate(RBTree *T, RBNode *x) {
     x->parent = y;
 }
 
-void RBPrintNode(RBNode *x) {
+static void RBPrintNode(RBNode *x) {
     if (x == NULL) {
         printf("-");
         return;
@@ -165,7 +169,7 @@ void RBPrint(RBTree *T) {
     printf("\n");
 }
 
-void RBFilePrintNode(FILE *f, RBNode *x) {
+static void RBFilePrintNode(FILE *f, RBNode *x) {
     if (x == NULL) {
         fprintf(f, "-");
         return;
@@ -184,7 +188,7 @@ void RBFilePrintNode(FILE *f, RBNode *x) {
 
 void RBFilePrint(FILE *f, RBTree *T) {
     RBFilePrintNode(f, T->root);
-    printf("\n");
+    fprintf(f, "\n");
 }
 
 void RBFree(RBTree *T) {
@@ -248,47 +252,11 @@ void RBTransplant(RBTree *T, RBNode *u, RBNode *v) {
     }
 }
 
-void RBDelete(RBTree *T, RBNode *z) {
-    RBNode *x, *xParent, *y = z;
-    int c = y->color;
-
-    if (z->left == NULL) {
-        x = z->right;
-        xParent = z->parent;
-        RBTransplant(T, z, z->right);
-    } else if (z->right == NULL) {
-        x = z->left;
-        xParent = z->parent;
-        RBTransplant(T, z, z->left);
-    } else {
-        y = RBSearchMin(z->right);
-        c = y->color;
-        x = y->right;
-        if (y->parent == z) {
-            xParent = y;                 /* was: x->parent = y */
-        } else {
-            xParent = y->parent;
-            RBTransplant(T, y, y->right);
-            y->right = z->right;
-            y->right->parent = y;
-        }
-        RBTransplant(T, z, y);
-        y->left = z->left;
-        y->left->parent = y;
-        y->color = z->color;
-    }
-
-    if (c == RBBlack) {
-        RBDeleteFixup(T, x, xParent);    /* signature change */
-    }
-    free(z);                             /* header says Delete frees the node */
-}
-
 static bool IsBlack(RBNode *n) {
     return n == NULL || n->color == RBBlack;
 }
 
-void RBDeleteFixup(RBTree *T, RBNode *x, RBNode *parent) {
+static void RBDeleteFixup(RBTree *T, RBNode *x, RBNode *parent) {
     while (x != T->root && IsBlack(x)) {
         if (x == parent->left) {
             RBNode *w = parent->right;
@@ -347,6 +315,42 @@ void RBDeleteFixup(RBTree *T, RBNode *x, RBNode *parent) {
     if (x != NULL) x->color = RBBlack;
 }
 
+void RBDelete(RBTree *T, RBNode *z) {
+    RBNode *x, *xParent, *y = z;
+    int c = y->color;
+
+    if (z->left == NULL) {
+        x = z->right;
+        xParent = z->parent;
+        RBTransplant(T, z, z->right);
+    } else if (z->right == NULL) {
+        x = z->left;
+        xParent = z->parent;
+        RBTransplant(T, z, z->left);
+    } else {
+        y = RBSearchMin(z->right);
+        c = y->color;
+        x = y->right;
+        if (y->parent == z) {
+            xParent = y;
+        } else {
+            xParent = y->parent;
+            RBTransplant(T, y, y->right);
+            y->right = z->right;
+            y->right->parent = y;
+        }
+        RBTransplant(T, z, y);
+        y->left = z->left;
+        y->left->parent = y;
+        y->color = z->color;
+    }
+
+    if (c == RBBlack) {
+        RBDeleteFixup(T, x, xParent);
+    }
+    free(z);
+}
+
 RBNode* RBSearchTree(RBTree *T, int value) {
     return RBSearch(T->root, value);
 }
@@ -365,8 +369,8 @@ RBNode* RBSearch(RBNode *x, int value) {
     }
 }
 
-RBNode* RBSearchMin(RBNode *x) {
-    RBNode *y = x;
+RBNode* RBSearchMin(RBNode *z) {
+    RBNode *y = z;
     while (y->left != NULL) {
         y = y->left;
     }

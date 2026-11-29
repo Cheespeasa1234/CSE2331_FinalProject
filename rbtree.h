@@ -13,21 +13,26 @@ typedef struct RBNode {
     struct RBNode *right;
     struct RBNode *parent;
     int data;
-    bool color;
+    RBColor color;
 } RBNode;
+
 
 typedef struct RBTree { 
     RBNode* root;
 } RBTree;
 
+typedef RBNode* RBNodePtr;
+typedef RBTree* RBTreePtr;
+
 /**
- * Returns whether the node is a leaf (that is, it has no children)
+ * Returns whether or not the given node `x` is a leaf.
+ * A node is a leaf if it has no left child and no right child.
  */
 bool RBNodeIsLeaf(RBNode *x);
 
 /**
- * Returns a pointer to a valid parent location for z to be a child.
- * Returns NULL if the tree is a leaf.
+ * Returns a pointer to a valid parent location for `z` to be a child.
+ * Returns `NULL` if the tree is a leaf.
  */
 RBNode* RBLocateParent(RBTree *T, RBNode *z);
 
@@ -46,11 +51,6 @@ void RBTreeInsert(RBTree *T, RBNode **z);
  * Inserts the given integer into the tree.
  */
 void RBTreeInsertI(RBTree *T, int n);
-
-/**
- * Repairs the red-black tree following an insertion.
- */
-void RBInsertFixup(RBTree *T, RBNode **z);
 
 /**
  * Performs a left rotation on x and replaces the root of T if needed.
@@ -102,6 +102,10 @@ void RBSetLeftChild(RBNode *x, RBNode *child);
  */
 void RBSetRightChild(RBNode *x, RBNode *child);
 
+/**
+ * Delete, then free a node, and reorganize the tree.
+ */
+void RBDelete(RBTree *T, RBNode *z);
 
 /**
  * Replace the node u with the node v in the tree.
@@ -109,22 +113,18 @@ void RBSetRightChild(RBNode *x, RBNode *child);
 void RBTransplant(RBTree *T, RBNode *u, RBNode *v);
 
 /**
- * Delete, then free a node, and reorganize the tree.
- */
-void RBDelete(RBTree *T, RBNode *z);
-
-/**
- * Fixup the tree after deletion.
- */
-void RBDeleteFixup(RBTree *T, RBNode *x, RBNode *parent);
-
-/**
- * Returns a pointer to a node with the given value, or NULL if none exists.
+ * Returns a pointer to a node with the given value in `T`, or NULL if none exists.
  */
 RBNode* RBSearchTree(RBTree *T, int value);
 
+/**
+ * Returns a pointer to the node with the given value in `x`, or NULL if none exists.
+ */
 RBNode* RBSearch(RBNode *x, int value);
 
-RBNode* RBSearchMin(RBNode *x);
+/**
+ * Returns a pointer to a node with the smallest value in `z`.
+ */
+RBNode* RBSearchMin(RBNode* z);
 
 #endif
