@@ -176,6 +176,18 @@ Whenever AI was used, I usally explain so in this report, but I will also list t
 5. Used Claude to help create the `test_rotate_subtree`, `test_insert_random`, and `test_delete_all_random` tests.
 6. Used ChatGPT to figure out how to get the Java executable to be in a different directory, because I was having a strange bug. It told me to use a jar instead. It was right, I was being dumb
 
+I also want to point something out. Whoever is reading this, do _not_ take this personally, but I find it curious that we are required to very carefully disclose our AI use and are heavily restricted on what we can use it for, when the project description itself is most certainly AI generated.
+
+First of all, it's clearly outputted in the format responding to a question like "give me a lesson layout for a final project where students do blah blah blah", because first, it says "Project Title" and "Project Description", and... it's just obvious! The way it bolds things, and the way it puts it in an ordered list, and hte way it talks about deliverables and benefits is really obvious. I've been studying and following the developments of AI since GPT 2, and thus it is beyond obvious to me.
+
+It makes me feel like this final project is just busy work. I learned about red-black trees, sure, but half of the deliverables and requirements of this project are clearly empty padding. The visualization tool adds nothing to the learning experience and does nothing to demonstrate understanding of the data structure. Same applies with the testing suite.
+
+Oh, and lastly, GPTZero is 100% confident the project description was AI generated.
+
+![gptzero is 100 confident that the description is ai](img/gptzero_proj_desc.png)
+
+This whole final project is slightly insulting. I responsibly used and disclosed AI, and carefully wrote all of this code to finish this project OVER BREAK, and yet I know most of my classmates will just have Claude do the whole thing for them... and now I learned that the project itself is AI. What am I learning here? I'm paying tens of thousands of dollars in out-of-state tuition fees. If I wanted to learn from AI, I wouldn't be here. So please, in the future, at least disclose that the project was made from AI. Please.
+
 ### Other
 
 These sources are ordered by how important they were to this project. Any courses mentioned are either from The Ohio State University, or from my high school.
