@@ -3,7 +3,7 @@ Name: Nathaniel Levison.17
 
 Date: 11/19/2026
 
-This is the Red-Black tree final project report. This report has a couple of parts, which will all be explained. I will give extra details about certain design choices I made in order to prove that this is my original work. See the end of this report for my references.
+This is the Red-Black tree final project report. This report has a couple of parts, which will all be explained. See the end of this report for my references. I will give extra details about certain design choices I made in order to prove that this is my original work. Ha, it's so human!
 
 # Usage
 
@@ -35,7 +35,7 @@ This project has a few important sections. It is primarily composed of the follo
 
 ## C Implementation of Red-Black Tree
 
-The Red-Black Tree is implemented in `rbtree.c` and outlined in `rbtree.h`. It provides functions to insert, delete, rotate, fix, search, and manage the memory of the tree. It also provides functionality to output a string representation of the tree either to stdout, or a provided file.
+The Red-Black Tree is implemented in `rbtree.c` and documented in `rbtree.h`. It provides functions to insert, delete, rotate, fix, search, and manage the memory of the tree. It also provides functionality to output a string representation of the tree either to stdout, or a provided file.
 
 In `main`, the file output functionality is used to output the tree to a file, then pass that file path to the java viewer, which will read that file back and load it in. The reason the string isn't directly passed to the java, is because to run the java, the main script uses `int system(const char *command)`, which is a constant string. Additionally, even if you could dynamically put strings here, there are tree length issues, and memory overflow, and a ton of other issues. This is the best way.
 
@@ -55,7 +55,49 @@ _Note that `RBColor` is just a macro for `bool`, `RBRed` a macro for `1`, and `R
 
 The `RBNode` is initialized as an orphan; that is, `*left`, `*right`, and `*parent` are all initialized as null pointers. It can later be inserted, or, for convenience, one may use the `void RBTreeInsertI(RBTree *T, int n)` function instead.
 
-All of the location, insertion, deletion, fixing up, and transplantation are just translations of the pseudocode in the slides, with some minor changes for bug fixes. The following are explanations for the important functions I made without the help of the slides.
+All of the location, insertion, deletion, fixing up, and transplantation are just translations of the pseudocode in the slides, with some minor changes for bug fixes. 
+
+### RBTreeInsert
+
+In `void RBTreeInsert(RBTree *T, RBNode **z)`, first, it handles the edge case where the tree is empty. In that case, it simply puts `z` in as the root and sets it to black.
+
+In the general case, it begins by finding a suitable parent for the node. Using `RBLocateParent`, the tree is binary searched for a position that is empty and is in the correct order for a BST.
+
+It sets the parent of `z` to that node, and after handling edge cases, either makes `z` the left or the right child of the parent. Lastly, it prepares for the fixup by setting `z` to red, and calling `RBInsertFixup`.
+
+`RBInsertFixup` is meant to fix the ordering and coloring of a tree after an insertion. The insertion can break two rules:
+
+1. A red node can not have a red child
+2. Every path from the root to `NULL` has the same number of black nodes
+
+The way to fix the tree depends on the new node's uncle. If the uncle is red, it begins with `RBInsertFixupA`, which recolors the uncle and grandparent, and then traverses upwards to continue recoloring.
+
+`RBInsertFixupB` and `RBInsertFixupC` are called next if the first operation did not manage to fix the uncle. If `z` is an inner child (i.e. it is the right child of a left parent, or the left child of a right parent), then `RBInsertFixupB` is called. It rotates the parent of `z` appropriately to fix the ordering. Then, `RBInsertFixupC` is called. This rotates the grandparent of `z`, such that the parent becomes the root of the subtree. It recolors that parent black and the old grandparent red, which will fix the red-red conflict while preserving the black node count.
+
+The loop then continues. Once the loop is done, the tree's root is set to black, and the function is done.
+
+### RBDelete
+
+In `void RBDelete(RBTree T, RBNode z)`, it saves the color of the node that is being removed in `c`, and sets `x` to the node that takes its place, with `xParent` as its parent. The parent is tracked separately because `x` can be `NULL` (this is the bug I talked about earlier).
+
+If `z` has one child, or less, `RBTransplant` replaces `z` with that child, simply. If `z` has two children, `RBSearchMin` finds the successor in the right subtree, calls it `y`, and `y` is moved into the position of `z`. `y` takes the color of `z`, so the only color that actually disappears is the original color of `y`, which was saved earlier in `c`.
+
+Lastly, if `c` is black, `RBDeleteFixup` is called. Either way, `z` is freed from memory, and then the fixup happens. `RBDeleteFixup` is meant to fix the coloring of a tree after a black node is removed. As mentioned earlier, the deletion can break two rules:
+
+1. A red node can not have a red child
+2. Every path from the root to `NULL` has the same number of black nodes
+
+Every path through the removed spot is now one black node short.
+
+If `w` is red, it is recolored black and the parent red, and the parent is rotated left. Then the next case also applies here.
+
+If `w` is black and both of its children are black, `w` is colored red, and the black node is moved up by setting `x` to its parent. The loop then continues. This is the only case that moves up the tree.
+
+If `w` is black, its right child is black, and its left child is red, `w` is rotated right and recolored. This converts the tree into the next case.
+
+If `w` is black and its right child is red, `w` takes the color of the parent, the parent and the right child are colored black, and the parent is rotated left. This gets rid of the extra black node, so the loop ends.
+
+Once the loop is done, it sets `x` to black, and the function is done.
 
 ### RBLeftRotate & RBRightRotate
 

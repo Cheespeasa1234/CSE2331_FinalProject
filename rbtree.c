@@ -97,9 +97,6 @@ void RBTreeInsert(RBTree *T, RBNode **z) {
     RBInsertFixup(T, z);
 }
 
-/**
- * Helper function to insert an int into `T`.
- */
 void RBTreeInsertI(RBTree *T, int n) {
     RBNode *z = RBMakeLeaf(n, RBBlack);
     RBTreeInsert(T, &z);
